@@ -257,6 +257,7 @@ if (noAccountOwner) {
 
       customerLatitude: form.customerLatitude || 0,
       customerLongitude: form.customerLongitude || 0,
+      customerAddress: form.customerAddress || "",
 
       brandSubCatID,
       brandFocus,

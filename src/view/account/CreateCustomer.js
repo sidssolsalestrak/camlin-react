@@ -132,6 +132,7 @@ function CreateCustomer() {
   const [selectedLocation, setSelectedLocation] = useState({
     latitude: "0",
     longitude: "0",
+    address: "",
   });
   const [selectedBrand, setSelectedBrand] = useState(null);
   const [compModalOpen, setCompModalOpen] = useState(false);
@@ -937,6 +938,7 @@ const onUpdateClick = () => {
       ...f,
       customerLatitude: String(lat),
       customerLongitude: String(lng),
+      customerAddress: selectedLocation.address || "",
     }));
     setFieldErrors((prev) => ({ ...prev, location: "" }));
   };
@@ -991,7 +993,7 @@ const onUpdateClick = () => {
     setCompetitorRows([]);
     setOriginalSnapshot(null);
     setLocationTagged(false);
-    setSelectedLocation({ latitude: "0", longitude: "0" });
+    setSelectedLocation({ latitude: "0", longitude: "0", address: "" });
     setDelFlag(0);
     setPendingRequest(null);
     setFieldErrors({ mobile: "", email: "", contactNum: {} });
@@ -1269,10 +1271,10 @@ const onUpdateClick = () => {
 
   // In CreateCustomer.jsx
   const handleOpenMap = () => {
-    // ── use saved lat/long from form (set from clinic row)
     setSelectedLocation({
       latitude: form.customerLatitude || "0",
       longitude: form.customerLongitude || "0",
+      address: form.customerAddress || "",
     });
     setMapDialogOpen(true);
   };
@@ -1839,8 +1841,12 @@ const onUpdateClick = () => {
           <LocationTaggingMap
             initialLat={selectedLocation.latitude}
             initialLng={selectedLocation.longitude}
-            onLocationSelect={(lat, lng) =>
-              setSelectedLocation({ latitude: lat, longitude: lng })
+            onLocationSelect={(lat, lng, address) =>
+                setSelectedLocation((prev) => ({
+                  latitude: lat,
+                  longitude: lng,
+                  address: address !== undefined ? address : prev.address,
+                }))
             }
           />
         </DialogContent>

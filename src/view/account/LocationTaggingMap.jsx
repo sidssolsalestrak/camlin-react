@@ -94,7 +94,7 @@ export function LocationTaggingMap({ initialLat, initialLng, onLocationSelect })
       }
 
       if (onLocationSelect) {
-        onLocationSelect(String(newLat), String(newLng));
+        onLocationSelect(String(newLat), String(newLng), place.formatted_address || place.name || "");
       }
     });
 
@@ -111,7 +111,14 @@ export function LocationTaggingMap({ initialLat, initialLng, onLocationSelect })
     const pos = { lat: newLat, lng: newLng };
     setMarkerPos(pos);
     setCenter(pos);
-    if (onLocationSelect) onLocationSelect(String(newLat), String(newLng));
+    if (onLocationSelect) onLocationSelect(String(newLat), String(newLng), "");
+
+    new window.google.maps.Geocoder().geocode({ location: pos }, (results, status) => {
+      if (status === "OK" && results && results[0]) {
+        setSearchValue(results[0].formatted_address || "");
+        if (onLocationSelect) onLocationSelect(String(newLat), String(newLng), results[0].formatted_address || "");
+      }
+    });
   };
 
   if (loadError) return (
