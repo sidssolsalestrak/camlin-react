@@ -288,7 +288,7 @@ function AccountExtract() {
     { field: "emp_code", headerName: `SO/${masterPanel["USER"] || "User"} Code`, sortable: true, width: 120 },
 
     {
-      field: "user_name",
+      field: "full_name",
       headerName: `SO/${masterPanel["USER"] || "User"} Name`,
       sortable: true,
       width: 150,
@@ -346,7 +346,7 @@ function AccountExtract() {
     { field: "sl", headerName: "SL NO" },
     { field: "reg_name", headerName: masterPanel["REGN"] || "Region" },
     { field: "emp_code", headerName: `SO/${masterPanel["USER"] || "User"} Code` },
-    { field: "user_name", headerName: `SO/${masterPanel["USER"] || "User"} Name` },
+    { field: "full_name", headerName: `SO/${masterPanel["USER"] || "User"} Name` },
     { field: "so_hq_name", headerName: "SO/HQ" },
     { field: "id", headerName: "Customer ID" },
     { field: "stk_name", headerName: masterPanel["STKS"] || "Distributor" },
