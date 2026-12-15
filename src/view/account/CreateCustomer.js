@@ -1175,15 +1175,18 @@ const onUpdateClick = () => {
           const firstClinic = clinicRows[0];
           const lat = firstClinic.gps_lat || "0";
           const long = firstClinic.gps_long || "0";
+          const addr = firstClinic.gps_addr || "";
 
           // ── update form with lat/long
           setForm(prev => ({
             ...prev,
             customerLatitude: String(lat),
             customerLongitude: String(long),
+            customerAddress: addr,
           }));
           loadedForm.customerLatitude = String(lat);
           loadedForm.customerLongitude = String(long);
+          loadedForm.customerAddress = addr;
 
           // Replace the existing if block with this:
           const hasLocation = lat && long && String(lat) !== "0" && String(long) !== "0";
@@ -1193,6 +1196,7 @@ const onUpdateClick = () => {
             setSelectedLocation({
               latitude: String(lat),
               longitude: String(long),
+              address: addr,
             });
           }
           // ── 8. Load beat options for each clinic row in parallel
