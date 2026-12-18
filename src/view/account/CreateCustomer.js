@@ -132,6 +132,7 @@ function CreateCustomer() {
   const [selectedLocation, setSelectedLocation] = useState({
     latitude: "0",
     longitude: "0",
+    address: "",
   });
   const [selectedBrand, setSelectedBrand] = useState(null);
   const [compModalOpen, setCompModalOpen] = useState(false);
@@ -937,6 +938,7 @@ const onUpdateClick = () => {
       ...f,
       customerLatitude: String(lat),
       customerLongitude: String(lng),
+      customerAddress: selectedLocation.address || "",
     }));
     setFieldErrors((prev) => ({ ...prev, location: "" }));
   };
@@ -991,7 +993,7 @@ const onUpdateClick = () => {
     setCompetitorRows([]);
     setOriginalSnapshot(null);
     setLocationTagged(false);
-    setSelectedLocation({ latitude: "0", longitude: "0" });
+    setSelectedLocation({ latitude: "0", longitude: "0", address: "" });
     setDelFlag(0);
     setPendingRequest(null);
     setFieldErrors({ mobile: "", email: "", contactNum: {} });
@@ -1173,15 +1175,18 @@ const onUpdateClick = () => {
           const firstClinic = clinicRows[0];
           const lat = firstClinic.gps_lat || "0";
           const long = firstClinic.gps_long || "0";
+          const addr = firstClinic.gps_addr || "";
 
           // ── update form with lat/long
           setForm(prev => ({
             ...prev,
             customerLatitude: String(lat),
             customerLongitude: String(long),
+            customerAddress: addr,
           }));
           loadedForm.customerLatitude = String(lat);
           loadedForm.customerLongitude = String(long);
+          loadedForm.customerAddress = addr;
 
           // Replace the existing if block with this:
           const hasLocation = lat && long && String(lat) !== "0" && String(long) !== "0";
@@ -1191,6 +1196,7 @@ const onUpdateClick = () => {
             setSelectedLocation({
               latitude: String(lat),
               longitude: String(long),
+              address: addr,
             });
           }
           // ── 8. Load beat options for each clinic row in parallel
@@ -1269,10 +1275,10 @@ const onUpdateClick = () => {
 
   // In CreateCustomer.jsx
   const handleOpenMap = () => {
-    // ── use saved lat/long from form (set from clinic row)
     setSelectedLocation({
       latitude: form.customerLatitude || "0",
       longitude: form.customerLongitude || "0",
+      address: form.customerAddress || "",
     });
     setMapDialogOpen(true);
   };
@@ -1839,8 +1845,12 @@ const onUpdateClick = () => {
           <LocationTaggingMap
             initialLat={selectedLocation.latitude}
             initialLng={selectedLocation.longitude}
-            onLocationSelect={(lat, lng) =>
-              setSelectedLocation({ latitude: lat, longitude: lng })
+            onLocationSelect={(lat, lng, address) =>
+                setSelectedLocation((prev) => ({
+                  latitude: lat,
+                  longitude: lng,
+                  address: address !== undefined ? address : prev.address,
+                }))
             }
           />
         </DialogContent>

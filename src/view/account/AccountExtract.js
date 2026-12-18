@@ -10,7 +10,8 @@ import {
   TextField,
   Autocomplete,
   IconButton, Button,
-  Backdrop, CircularProgress as MuiCircularProgress
+  Backdrop, CircularProgress as MuiCircularProgress,
+  Typography
 } from "@mui/material";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import api from "../../services/api";
@@ -287,7 +288,7 @@ function AccountExtract() {
     { field: "emp_code", headerName: `SO/${masterPanel["USER"] || "User"} Code`, sortable: true, width: 120 },
 
     {
-      field: "user_name",
+      field: "full_name",
       headerName: `SO/${masterPanel["USER"] || "User"} Name`,
       sortable: true,
       width: 150,
@@ -327,6 +328,16 @@ function AccountExtract() {
     { field: "area_name", headerName: masterPanel["AREA"] || "Area", sortable: true, width: 150 },
 
     { field: "beat_name", headerName: `${masterPanel["BEAT"] || "Beat"}/${masterPanel["TERR"] || "Territory"}`, sortable: true, width: 150 },
+    // { field: "clinic_addr", headerName: "Address",width:230,renderCell:(params)=>(
+    //   <Typography>{params.row.clinic_addr}</Typography>
+    // )},
+    // { field: "city", headerName: "City"},
+    // { field: "zip_code", headerName: "Pincode"},
+    // { field: "gps_lat", headerName: "Latitude"},
+    // { field: "gps_long", headerName: "Longitude"},
+    // { field: "gps_addr", headerName: "Geo Address",width:230,renderCell:(params)=>(
+    //   <Typography>{params.row.gps_addr}</Typography>
+    // )},
 
     { field: "mobile", headerName: "Mobile No", sortable: true, width: 150 },
   ];
@@ -335,7 +346,7 @@ function AccountExtract() {
     { field: "sl", headerName: "SL NO" },
     { field: "reg_name", headerName: masterPanel["REGN"] || "Region" },
     { field: "emp_code", headerName: `SO/${masterPanel["USER"] || "User"} Code` },
-    { field: "user_name", headerName: `SO/${masterPanel["USER"] || "User"} Name` },
+    { field: "full_name", headerName: `SO/${masterPanel["USER"] || "User"} Name` },
     { field: "so_hq_name", headerName: "SO/HQ" },
     { field: "id", headerName: "Customer ID" },
     { field: "stk_name", headerName: masterPanel["STKS"] || "Distributor" },
@@ -345,6 +356,12 @@ function AccountExtract() {
     { field: "cus_visit_freq", headerName: "Frequency Class" },
     { field: "area_name", headerName: masterPanel["AREA"] || "Area" },
     { field: "beat_name", headerName: `${masterPanel["BEAT"] || "Beat"}/${masterPanel["TERR"] || "Territory"}` },
+    // { field: "clinic_addr", headerName: "Address"},
+    // { field: "city", headerName: "City"},
+    // { field: "zip_code", headerName: "Pincode"},
+    // { field: "gps_lat", headerName: "Latitude"},
+    // { field: "gps_long", headerName: "Longitude"},
+    // { field: "gps_addr", headerName: "Geo Address"},
     { field: "mobile", headerName: "Mobile No" },
     { field: "create_dt", headerName: "Created Date" }
    ]
