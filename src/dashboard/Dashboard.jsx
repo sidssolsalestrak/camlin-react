@@ -63,7 +63,13 @@ import { jwtDecode } from "jwt-decode";
 import { IoChevronBackCircleOutline } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { getMasterPanel } from "../services/masterPanelService";
-import { GoogleMap, Marker, InfoWindow, Polyline, useJsApiLoader } from "@react-google-maps/api";
+import {
+  GoogleMap,
+  Marker,
+  InfoWindow,
+  Polyline,
+  useJsApiLoader,
+} from "@react-google-maps/api";
 import { GOOGLE_MAPS_LIBRARIES } from "../utils/googleMapsConfig";
 import DataTable from "../utils/dataTable";
 import useToast from "../utils/useToast";
@@ -82,20 +88,24 @@ const DAY_WISE_ENDPOINTS = {
 };
 
 const headContainer = {
-  background: "#fff", display: "flex", flexDirection: 'column', gap: 2,
-  m: 1.5, borderRadius: '6px', boxShadow:
-    "0 1px 3px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.04)",
+  background: "#fff",
+  display: "flex",
+  flexDirection: "column",
+  gap: 2,
+  m: 1.5,
+  borderRadius: "6px",
+  boxShadow: "0 1px 3px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.04)",
   padding: "16px 18px",
-  width: { lg: '98%', md: '98%', sm: '90%', xs: '90%' }
-}
+  width: { lg: "98%", md: "98%", sm: "90%", xs: "90%" },
+};
 
 const menuStyle = {
   PaperProps: {
     style: {
-      maxHeight: 200
-    }
-  }
-}
+      maxHeight: 200,
+    },
+  },
+};
 
 const SampleNextArrow = (props) => {
   const { className, style, onClick } = props;
@@ -142,7 +152,7 @@ function RouteMapDetail({ data }) {
   const points = data?.summaryMap || [];
   const [activeIdx, setActiveIdx] = useState(null);
   const [markers, setMarkers] = useState([]);
-  const [center, setCenter] = useState({ lat: 19.076090, lng: 72.877426 });
+  const [center, setCenter] = useState({ lat: 19.07609, lng: 72.877426 });
   const closeTimerRef = useRef(null);
 
   const { isLoaded, loadError } = useJsApiLoader({
@@ -178,9 +188,10 @@ function RouteMapDetail({ data }) {
         det: p.det,
         mark: p.mark,
         icon: {
-          url: p.mark === "green"
-            ? "https://maps.google.com/mapfiles/ms/icons/green-dot.png"
-            : "https://maps.google.com/mapfiles/ms/icons/red-dot.png",
+          url:
+            p.mark === "green"
+              ? "https://maps.google.com/mapfiles/ms/icons/green-dot.png"
+              : "https://maps.google.com/mapfiles/ms/icons/red-dot.png",
         },
       }));
       setMarkers(built);
@@ -200,7 +211,13 @@ function RouteMapDetail({ data }) {
 
   if (!isLoaded) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" p={3} gap={1}>
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        p={3}
+        gap={1}
+      >
         <CircularProgress size={20} />
         <Typography sx={{ fontSize: "12px" }}>Loading map…</Typography>
       </Box>
@@ -208,7 +225,11 @@ function RouteMapDetail({ data }) {
   }
 
   if (!points.length) {
-    return <Typography align="center" sx={{ py: 4 }}>No location data for this day</Typography>;
+    return (
+      <Typography align="center" sx={{ py: 4 }}>
+        No location data for this day
+      </Typography>
+    );
   }
 
   // Path for the connecting polyline, in marker order
@@ -252,7 +273,10 @@ function RouteMapDetail({ data }) {
 
       {activeIdx !== null && markers[activeIdx] && (
         <InfoWindow
-          position={{ lat: markers[activeIdx].lat, lng: markers[activeIdx].lng }}
+          position={{
+            lat: markers[activeIdx].lat,
+            lng: markers[activeIdx].lng,
+          }}
           onCloseClick={() => setActiveIdx(null)}
           options={{ disableAutoPan: true }}
         >
@@ -294,7 +318,13 @@ function SampleDetailTable({ data }) {
 
   const zeroTonull = (v) => {
     const n = Number(v);
-    return v === null || v === undefined || v === "" || Number.isNaN(n) || n === 0 ? "-" : v;
+    return v === null ||
+      v === undefined ||
+      v === "" ||
+      Number.isNaN(n) ||
+      n === 0
+      ? "-"
+      : v;
   };
 
   const columns = [
@@ -328,7 +358,13 @@ function OrderDetailTable({ data, prodLabel }) {
 
   const zeroTonull = (v) => {
     const n = Number(v);
-    return v === null || v === undefined || v === "" || Number.isNaN(n) || n === 0 ? "-" : v;
+    return v === null ||
+      v === undefined ||
+      v === "" ||
+      Number.isNaN(n) ||
+      n === 0
+      ? "-"
+      : v;
   };
 
   const columns = [
@@ -379,7 +415,9 @@ const MAX_DISPLAY_RANGE_MONTHS = 1;
 const isDisplayRangeValid = (from, to) => {
   if (!from || !to || !from.isValid() || !to.isValid()) return false;
   if (dayjs(to).isBefore(from, "day")) return false;
-  const maxAllowedTo = dayjs(from).add(MAX_DISPLAY_RANGE_MONTHS, "month").subtract(1, "day");
+  const maxAllowedTo = dayjs(from)
+    .add(MAX_DISPLAY_RANGE_MONTHS, "month")
+    .subtract(1, "day");
   return !dayjs(to).isAfter(maxAllowedTo, "day");
 };
 
@@ -412,6 +450,18 @@ export default function Dashboard() {
   const [toDateValue, setToDateValue] = useState(dayjs());
   const [activityData, setActivityData] = useState([]);
   const [activityLoading, setActivityLoading] = useState(false);
+  const [draft, setDraft] = useState({
+    fromDate: dayjs().startOf("month"),
+    toDate: dayjs(),
+    activityBreakUp: "2",
+    cusType: "0",
+    empType: "0",
+  });
+
+  const [loadTick, setLoadTick] = useState(0);
+  const activityRequestRef = useRef(0);
+
+  const updateDraft = (key, value) => setDraft((p) => ({ ...p, [key]: value }));
 
   // ───────────────────── Day Wise state ─────────────────────
   const [dayWiseDate, setDayWiseDate] = useState(dayjs());
@@ -419,29 +469,51 @@ export default function Dashboard() {
   const [dayWiseLoading, setDayWiseLoading] = useState(false);
   const [refetchTick, setRefetchTick] = useState(0);
   const [userTypeOptions, setUserTypeOptions] = useState([]); // from backend, mirrors $user_type_mas
-  const [empTypeOptions, setEmpTypeOptions] = useState([]);   // from backend, mirrors $bumas
+  const [empTypeOptions, setEmpTypeOptions] = useState([]); // from backend, mirrors $bumas
   const [activityBreakUp, setActivityBreakUp] = useState("2"); // default '2' per PHP ng-init
-  const [cusType, setCusType] = useState("0");                  // '' = All, '2' = Retailer
-  const [empType, setEmpType] = useState("0");                 // '0' = All
+  const [cusType, setCusType] = useState("0"); // '' = All, '2' = Retailer
+  const [empType, setEmpType] = useState("0"); // '0' = All
   const [showAllReported, setShowAllReported] = useState(true); // toggleCheckbox4 default checked
 
-  const [secondaryOrders, setSecondaryOrders] = useState({ pcs: 0, cum: 0, loading: true });
-  const [primaryOrders, setPrimaryOrders] = useState({ pcs: 0, cum: 0, loading: true });
-  const [primarySalesWidget, setPrimarySalesWidget] = useState({ pcs: 0, cum: 0, loading: true });
-  const [display, setDisplay] = useState({ totalreport: 0, totalimages: 0, avgrating: 0, unrateimages: 0, loading: true });
+  const [secondaryOrders, setSecondaryOrders] = useState({
+    pcs: 0,
+    cum: 0,
+    loading: true,
+  });
+  const [primaryOrders, setPrimaryOrders] = useState({
+    pcs: 0,
+    cum: 0,
+    loading: true,
+  });
+  const [primarySalesWidget, setPrimarySalesWidget] = useState({
+    pcs: 0,
+    cum: 0,
+    loading: true,
+  });
+  const [display, setDisplay] = useState({
+    totalreport: 0,
+    totalimages: 0,
+    avgrating: 0,
+    unrateimages: 0,
+    loading: true,
+  });
   const [exporting, setExporting] = useState(false);
   const [summaryCusType, setSummaryCusType] = useState("0");
   /* ───────────────────── Logged-in user context (from JWT) ───────────────────── */
-  const [sessionUser, setSessionUser] = useState({ userType: null, userId: null });
+  const [sessionUser, setSessionUser] = useState({
+    userType: null,
+    userId: null,
+  });
   const [masterPanel, setMasterPanel] = useState({});
   const [dayWiseDetailModal, setDayWiseDetailModal] = useState({
     open: false,
     loading: false,
-    kind: null,       // "routeMap" | "jointWork" | "sample" | "order"
+    kind: null, // "routeMap" | "jointWork" | "sample" | "order"
     title: "",
     data: null,
   });
-  const closeDayWiseDetailModal = () => setDayWiseDetailModal((p) => ({ ...p, open: false }));
+  const closeDayWiseDetailModal = () =>
+    setDayWiseDetailModal((p) => ({ ...p, open: false }));
 
   // labels derived from masterPanel with fallbacks
   const zoneLabel = masterPanel["ZONE"] || "Zone";
@@ -453,7 +525,7 @@ export default function Dashboard() {
   const prodLabel = masterPanel["PROD"] || "Product";
   const psmLabel = masterPanel["PSM"] || "PSM";
   const kamLabel = masterPanel["KAM"] || "KAM";
-  usePageTitle("Dashboard")
+  usePageTitle("Dashboard");
 
   useEffect(() => {
     const loadMasterPanel = async () => {
@@ -465,23 +537,37 @@ export default function Dashboard() {
 
   const handleDayWiseDetailClick = useCallback(
     async (kind, row) => {
-      setDayWiseDetailModal({ open: true, loading: true, kind, title: row.u_name || "", data: null });
+      setDayWiseDetailModal({
+        open: true,
+        loading: true,
+        kind,
+        title: row.u_name || "",
+        data: null,
+      });
       try {
         const payload = {
           srId: row.user_id,
-          dt: dayWiseDate ? dayWiseDate.format("YYYY-MM-DD") : "",   // ← renamed from callDate to dt
+          dt: dayWiseDate ? dayWiseDate.format("YYYY-MM-DD") : "", // ← renamed from callDate to dt
           distype: row.distype || 1,
           masId: row.call_id,
-          ...(row.extraParams || {}),   // ← merges { type, reportingType } for routeMap
+          ...(row.extraParams || {}), // ← merges { type, reportingType } for routeMap
         };
         const res = await api.post(DAY_WISE_ENDPOINTS[kind], payload);
-        setDayWiseDetailModal((prev) => ({ ...prev, loading: false, data: res.data }));
+        setDayWiseDetailModal((prev) => ({
+          ...prev,
+          loading: false,
+          data: res.data,
+        }));
       } catch (err) {
         console.error(err);
-        setDayWiseDetailModal((prev) => ({ ...prev, loading: false, data: null }));
+        setDayWiseDetailModal((prev) => ({
+          ...prev,
+          loading: false,
+          data: null,
+        }));
       }
     },
-    [dayWiseDate]
+    [dayWiseDate],
   );
 
   useEffect(() => {
@@ -539,24 +625,27 @@ export default function Dashboard() {
   const openJointWorkModal = useCallback((callId, cusId, mainId) => {
     setJointWorkModal({ open: true, callId, cusId, mainId });
   }, []);
-  const closeJointWorkModal = () => setJointWorkModal((p) => ({ ...p, open: false }));
+  const closeJointWorkModal = () =>
+    setJointWorkModal((p) => ({ ...p, open: false }));
 
   const handleJointWorkSaved = useCallback(async () => {
-    console.log("joint work save is running", summaryModal)
+    console.log("joint work save is running", summaryModal);
     if (summaryModal.srId) {
       setSummaryModal((prev) => ({ ...prev, loading: true }));
-      const dt = summaryModal.dt || toDateValue;   // ← use the date the summary was opened with
-      const res = await api.post("/dashboard/callSummaryDetails_new", {
-        srID: summaryModal.srId,
-        dt: dt ? dt.format("YYYY-MM-DD") : "",
-        type: summaryModal.activityType,
-        frDt: fromDateValue ? fromDateValue.format("YYYY-MM-DD") : "",
-        userType: activityBreakUp,
-        cusType: cusType,
-      }).catch((err) => {
-        console.error(err);
-        return null;
-      });
+      const dt = summaryModal.dt || toDateValue; // ← use the date the summary was opened with
+      const res = await api
+        .post("/dashboard/callSummaryDetails_new", {
+          srID: summaryModal.srId,
+          dt: dt ? dt.format("YYYY-MM-DD") : "",
+          type: summaryModal.activityType,
+          frDt: fromDateValue ? fromDateValue.format("YYYY-MM-DD") : "",
+          userType: activityBreakUp,
+          cusType: cusType,
+        })
+        .catch((err) => {
+          console.error(err);
+          return null;
+        });
       if (res) {
         setSummaryModal((prev) => ({
           ...prev,
@@ -569,7 +658,10 @@ export default function Dashboard() {
     }
   }, [summaryModal.srId, activityBreakUp, cusType, fromDateValue, toDateValue]);
 
-  console.log("handle joint work todt changes", toDateValue.format("DD-MM-YYYY"))
+  console.log(
+    "handle joint work todt changes",
+    toDateValue.format("DD-MM-YYYY"),
+  );
 
   /* ───────────────────── Market Input modal (+ icon per call row) ───────────────────── */
   const [marketInputModal, setMarketInputModal] = useState({
@@ -579,7 +671,8 @@ export default function Dashboard() {
   const openMarketInputModal = useCallback((callId) => {
     setMarketInputModal({ open: true, callId });
   }, []);
-  const closeMarketInputModal = () => setMarketInputModal((p) => ({ ...p, open: false }));
+  const closeMarketInputModal = () =>
+    setMarketInputModal((p) => ({ ...p, open: false }));
 
   /* ───────────────────── Delete Call modal (trash icon per call row) ───────────────────── */
   const [deleteCallModal, setDeleteCallModal] = useState({
@@ -589,7 +682,8 @@ export default function Dashboard() {
   const openDeleteCallModal = useCallback((callId) => {
     setDeleteCallModal({ open: true, callId });
   }, []);
-  const closeDeleteCallModal = () => setDeleteCallModal((p) => ({ ...p, open: false }));
+  const closeDeleteCallModal = () =>
+    setDeleteCallModal((p) => ({ ...p, open: false }));
 
   /* ───────────────────── Display / image breakup ─────────────────────
    * Two entry points share this same modal + table, mirroring PHP:
@@ -603,10 +697,13 @@ export default function Dashboard() {
     loading: false,
     displayData: [],
   });
-  const closeDisplayBreakupModal = () => setDisplayBreakupModal((p) => ({ ...p, open: false }));
+  const closeDisplayBreakupModal = () =>
+    setDisplayBreakupModal((p) => ({ ...p, open: false }));
 
   // PHP: #img_frm_dt / #img_to_dt (default current month) + #toggleCheckbox3 ("With Display")
-  const [displayFromDate, setDisplayFromDate] = useState(dayjs().startOf("month"));
+  const [displayFromDate, setDisplayFromDate] = useState(
+    dayjs().startOf("month"),
+  );
   const [displayToDate, setDisplayToDate] = useState(dayjs().endOf("month"));
   const [displayWithOnly, setDisplayWithOnly] = useState(false); // toggleCheckbox3: unchecked = show all
 
@@ -614,10 +711,17 @@ export default function Dashboard() {
 
   const fetchDisplayBreakup = useCallback(
     async (callId, { frmDt, toDt, withOnly } = {}) => {
-      lastDisplayFetchArgs.current = { callId, opts: { frmDt, toDt, withOnly } }; // ← remember
+      lastDisplayFetchArgs.current = {
+        callId,
+        opts: { frmDt, toDt, withOnly },
+      }; // ← remember
       setDetailModal((prev) => ({ ...prev, open: false }));
       setSummaryModal((prev) => ({ ...prev, open: false }));
-      setDisplayBreakupModal((prev) => ({ ...prev, open: true, loading: true }));
+      setDisplayBreakupModal((prev) => ({
+        ...prev,
+        open: true,
+        loading: true,
+      }));
       try {
         const res = await api.post("/dashboard/getSummary_img_breakUp", {
           callId,
@@ -635,7 +739,7 @@ export default function Dashboard() {
         setDisplayBreakupModal({ open: true, loading: false, displayData: [] });
       }
     },
-    []
+    [],
   );
 
   // Entry point #1: top Display widget click — resets filters to current month, matches PHP defaults
@@ -658,10 +762,11 @@ export default function Dashboard() {
       fetchDisplayBreakup(0, {
         frmDt: displayFromDate,
         toDt: displayToDate,
-        withOnly: withOnlyOverride !== undefined ? withOnlyOverride : displayWithOnly,
+        withOnly:
+          withOnlyOverride !== undefined ? withOnlyOverride : displayWithOnly,
       });
     },
-    [fetchDisplayBreakup, displayFromDate, displayToDate, displayWithOnly]
+    [fetchDisplayBreakup, displayFromDate, displayToDate, displayWithOnly],
   );
 
   const handleDisplayWithOnlyToggle = useCallback(
@@ -669,14 +774,14 @@ export default function Dashboard() {
       setDisplayWithOnly(checked);
       handleDisplayFilterReload(checked);
     },
-    [handleDisplayFilterReload]
+    [handleDisplayFilterReload],
   );
 
   // Entry point #2: Display column click inside Call Summary table — looks up one specific
   // call, no date-range filtering needed (mirrors PHP's .viewimagesBreakUp, callId only).
   const handleViewDisplayBreakup = useCallback(
     (callId) => fetchDisplayBreakup(callId),
-    [fetchDisplayBreakup]
+    [fetchDisplayBreakup],
   );
 
   /* ───────────────────── Photo Rating detail (row click inside Display Breakup) ───────────────────── */
@@ -689,10 +794,12 @@ export default function Dashboard() {
     title2: "",
     ratedata: null,
   });
-  const closePhotoRatingModal = () => setPhotoRatingModal((p) => ({ ...p, open: false }));
+  const closePhotoRatingModal = () =>
+    setPhotoRatingModal((p) => ({ ...p, open: false }));
 
   const handleViewPhotoRating = useCallback(async (row) => {
-    const hasHeaderInfo = row && (row.cus_name || row.user_name || row.call_date);
+    const hasHeaderInfo =
+      row && (row.cus_name || row.user_name || row.call_date);
 
     setPhotoRatingModal((prev) => ({
       ...prev,
@@ -701,9 +808,11 @@ export default function Dashboard() {
       title: hasHeaderInfo
         ? `${row.cus_name || ""}${row.class_name ? ` (${row.class_name})` : ""}`
         : prev.title,
-      title1: hasHeaderInfo ? (row.user_name || "") : prev.title1,
+      title1: hasHeaderInfo ? row.user_name || "" : prev.title1,
       title2: hasHeaderInfo
-        ? (row.call_date ? dayjs(row.call_date).format("DD MMM YYYY, ddd") : "")
+        ? row.call_date
+          ? dayjs(row.call_date).format("DD MMM YYYY, ddd")
+          : ""
         : prev.title2,
       ratedata: null,
     }));
@@ -718,25 +827,31 @@ export default function Dashboard() {
       }));
     } catch (err) {
       console.error(err);
-      setPhotoRatingModal((prev) => ({ ...prev, loading: false, ratedata: null }));
+      setPhotoRatingModal((prev) => ({
+        ...prev,
+        loading: false,
+        ratedata: null,
+      }));
     }
   }, []);
 
   const handleMarketInputSaved = useCallback(async () => {
     if (summaryModal.srId) {
-      setSummaryModal((prev) => ({ ...prev, loading: true })); 
+      setSummaryModal((prev) => ({ ...prev, loading: true }));
       const dt = summaryModal.dt || toDateValue;
-      const res = await api.post("/dashboard/callSummaryDetails_new", {
-        srID: summaryModal.srId,
-        dt: dt ? dt.format("YYYY-MM-DD") : "",
-        type: summaryModal.activityType,
-        frDt: fromDateValue ? fromDateValue.format("YYYY-MM-DD") : "",
-        userType: activityBreakUp,
-        cusType: cusType,
-      }).catch((err) => {
-        console.error(err);
-        return null;
-      });
+      const res = await api
+        .post("/dashboard/callSummaryDetails_new", {
+          srID: summaryModal.srId,
+          dt: dt ? dt.format("YYYY-MM-DD") : "",
+          type: summaryModal.activityType,
+          frDt: fromDateValue ? fromDateValue.format("YYYY-MM-DD") : "",
+          userType: activityBreakUp,
+          cusType: cusType,
+        })
+        .catch((err) => {
+          console.error(err);
+          return null;
+        });
       if (res) {
         setSummaryModal((prev) => ({
           ...prev,
@@ -746,14 +861,16 @@ export default function Dashboard() {
           getSamples: res.data?.getSamples || prev.getSamples,
         }));
       }
-      setSummaryModal((prev) => ({ ...prev, loading: false })); 
+      setSummaryModal((prev) => ({ ...prev, loading: false }));
     }
   }, [summaryModal.srId, activityBreakUp, cusType, fromDateValue, toDateValue]);
 
   const handleCallDeleted = useCallback((deletedCallId) => {
     setSummaryModal((prev) => ({
       ...prev,
-      activitySummary: prev.activitySummary.filter((row) => row.call_id !== deletedCallId),
+      activitySummary: prev.activitySummary.filter(
+        (row) => row.call_id !== deletedCallId,
+      ),
     }));
   }, []);
 
@@ -766,7 +883,7 @@ export default function Dashboard() {
     coveragePatternData: [],
   });
   const isDayWiseFetchingRef = useRef(false);
-  const dayWiseRequestIdRef = useRef(0);   // NEW — tags each request, discards stale/out-of-order responses
+  const dayWiseRequestIdRef = useRef(0); // NEW — tags each request, discards stale/out-of-order responses
   const pendingRefetchRef = useRef(false);
 
   const closeDetailModal = () => setDetailModal((p) => ({ ...p, open: false }));
@@ -776,7 +893,8 @@ export default function Dashboard() {
       fetchDayWiseData();
     }
   };
-  const closeProfileModal = () => setProfileModal((p) => ({ ...p, open: false }));
+  const closeProfileModal = () =>
+    setProfileModal((p) => ({ ...p, open: false }));
 
   const fetchUserTypeOptions = async () => {
     try {
@@ -801,7 +919,11 @@ export default function Dashboard() {
   const fetchSecondaryOrders = async () => {
     try {
       const res = await api.post("/dashboard/getOrders");
-      setSecondaryOrders({ pcs: res.data.pcs, cum: res.data.cum, loading: false });
+      setSecondaryOrders({
+        pcs: res.data.pcs,
+        cum: res.data.cum,
+        loading: false,
+      });
     } catch (err) {
       console.error(err);
       setSecondaryOrders((prev) => ({ ...prev, loading: false }));
@@ -811,7 +933,11 @@ export default function Dashboard() {
   const fetchPrimaryOrders = async () => {
     try {
       const res = await api.post("/dashboard/getPrimaryOrders");
-      setPrimaryOrders({ pcs: res.data.pcs, cum: res.data.cum, loading: false });
+      setPrimaryOrders({
+        pcs: res.data.pcs,
+        cum: res.data.cum,
+        loading: false,
+      });
     } catch (err) {
       console.error(err);
       setPrimaryOrders((prev) => ({ ...prev, loading: false }));
@@ -821,7 +947,11 @@ export default function Dashboard() {
   const fetchPrimarySalesWidget = async () => {
     try {
       const res = await api.post("/dashboard/getPrimarySalesWidget");
-      setPrimarySalesWidget({ pcs: res.data.pcs, cum: res.data.cum, loading: false });
+      setPrimarySalesWidget({
+        pcs: res.data.pcs,
+        cum: res.data.cum,
+        loading: false,
+      });
     } catch (err) {
       console.error(err);
       setPrimarySalesWidget((prev) => ({ ...prev, loading: false }));
@@ -855,6 +985,7 @@ export default function Dashboard() {
 
   const fetchActivityData = async () => {
     if (!fromDateValue || !toDateValue) return;
+    const requestId = ++activityRequestRef.current;
     setActivityLoading(true);
     try {
       const res = await api.post("/activity_dashboard", {
@@ -865,71 +996,86 @@ export default function Dashboard() {
         cus_type: cusType,
         emp_type: empType,
       });
-      setActivityData(res.data?.tbldta || []);
+      if (requestId === activityRequestRef.current) {
+        setActivityData(res.data?.tbldta || []);
+      }
     } catch (err) {
       console.error(err);
-      setActivityData([]);
+      if (requestId === activityRequestRef.current) setActivityData([]);
     } finally {
-      setActivityLoading(false);
+      if (requestId === activityRequestRef.current) setActivityLoading(false);
     }
   };
 
+  // Runs only when Cumulative is opened or Load is clicked
   useEffect(() => {
     if (filterType === "1") fetchActivityData();
-  }, [filterType, fromDateValue, toDateValue, activityBreakUp, cusType, empType]);
+  }, [filterType, loadTick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleLoad = () => {
+    setFromDateValue(draft.fromDate);
+    setToDateValue(draft.toDate);
+    setActivityBreakUp(draft.activityBreakUp);
+    setCusType(draft.cusType);
+    setEmpType(draft.empType);
+    setLoadTick((t) => t + 1);
+  };
 
   // ───────────────────── Day Wise fetch ─────────────────────
   // PHP: getActivityCallData() -> POST dashboard/activityDashboard with
   // {crDate, activityType:1, activityBreakUp, frmDate, empType, cusType, value}
-  const fetchDayWiseData = useCallback(async ({ silent = false } = {}) => {
-    if (!dayWiseDate) return;
+  const fetchDayWiseData = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!dayWiseDate) return;
 
-    if (isDayWiseFetchingRef.current) {
-      // A fetch (poll or manual) is already in flight.
-      // If this call came from a manual/filter change, remember to refetch
-      // immediately once the current one finishes — don't just drop it.
-      if (!silent) pendingRefetchRef.current = true;
-      return;
-    }
-
-    isDayWiseFetchingRef.current = true;
-    const requestId = ++dayWiseRequestIdRef.current; // stamp this call uniquely
-
-    if (!silent) setDayWiseLoading(true);
-    try {
-      const res = await api.post("/dashboard/activityDashboard", {
-        crDate: dayWiseDate.format("YYYY-MM-DD"),
-        frmDate: dayWiseDate.format("YYYY-MM-DD"),
-        activityType: 1,
-        activityBreakUp,
-        empType,
-        cusType,
-        value: showAllReported ? 1 : 0,
-      });
-
-      // Only apply this response if no newer request has superseded it —
-      // prevents an old (e.g. previous-date) response from overwriting
-      // the table after the user has already moved on to a new date.
-      if (requestId === dayWiseRequestIdRef.current) {
-        setDayWiseData(res.data?.activityData || []);
+      if (isDayWiseFetchingRef.current) {
+        // A fetch (poll or manual) is already in flight.
+        // If this call came from a manual/filter change, remember to refetch
+        // immediately once the current one finishes — don't just drop it.
+        if (!silent) pendingRefetchRef.current = true;
+        return;
       }
-    } catch (err) {
-      console.error(err);
-      if (!silent && requestId === dayWiseRequestIdRef.current) {
-        setDayWiseData([]);
-      }
-    } finally {
-      if (!silent) setDayWiseLoading(false);
-      isDayWiseFetchingRef.current = false;
 
-      // Don't recurse into this closure — it's stale. Bump state so a
-      // fresh effect (with the CURRENT dayWiseDate/filters) does the retry.
-      if (pendingRefetchRef.current) {
-        pendingRefetchRef.current = false;
-        setRefetchTick((t) => t + 1);
+      isDayWiseFetchingRef.current = true;
+      const requestId = ++dayWiseRequestIdRef.current; // stamp this call uniquely
+
+      if (!silent) setDayWiseLoading(true);
+      try {
+        const res = await api.post("/dashboard/activityDashboard", {
+          crDate: dayWiseDate.format("YYYY-MM-DD"),
+          frmDate: dayWiseDate.format("YYYY-MM-DD"),
+          activityType: 1,
+          activityBreakUp,
+          empType,
+          cusType,
+          value: showAllReported ? 1 : 0,
+        });
+
+        // Only apply this response if no newer request has superseded it —
+        // prevents an old (e.g. previous-date) response from overwriting
+        // the table after the user has already moved on to a new date.
+        if (requestId === dayWiseRequestIdRef.current) {
+          setDayWiseData(res.data?.activityData || []);
+        }
+      } catch (err) {
+        console.error(err);
+        if (!silent && requestId === dayWiseRequestIdRef.current) {
+          setDayWiseData([]);
+        }
+      } finally {
+        if (!silent) setDayWiseLoading(false);
+        isDayWiseFetchingRef.current = false;
+
+        // Don't recurse into this closure — it's stale. Bump state so a
+        // fresh effect (with the CURRENT dayWiseDate/filters) does the retry.
+        if (pendingRefetchRef.current) {
+          pendingRefetchRef.current = false;
+          setRefetchTick((t) => t + 1);
+        }
       }
-    }
-  }, [dayWiseDate, activityBreakUp, empType, cusType, showAllReported]);
+    },
+    [dayWiseDate, activityBreakUp, empType, cusType, showAllReported],
+  );
 
   useEffect(() => {
     if (filterType === "0") fetchDayWiseData();
@@ -983,7 +1129,6 @@ export default function Dashboard() {
     ]);
   }, []);
 
-
   const toggleLogs = useCallback(() => {
     setShowLogs((prev) => !prev);
   }, []);
@@ -998,8 +1143,8 @@ export default function Dashboard() {
 
   const handleFieldDetailClick = useCallback(
     async (cusCat, row) => {
-      setSummaryModal((prev) => ({ ...prev, open: false }));        // ← add
-      setDisplayBreakupModal((prev) => ({ ...prev, open: false }));  // ← add
+      setSummaryModal((prev) => ({ ...prev, open: false })); // ← add
+      setDisplayBreakupModal((prev) => ({ ...prev, open: false })); // ← add
       setDetailModal({
         open: true,
         loading: true,
@@ -1015,12 +1160,17 @@ export default function Dashboard() {
           dt: toDateValue ? toDateValue.format("YYYY-MM-DD") : "",
           activityBreakUp,
           cusType,
-          selectFromDate: fromDateValue ? fromDateValue.format("YYYY-MM-DD") : "",
+          selectFromDate: fromDateValue
+            ? fromDateValue.format("YYYY-MM-DD")
+            : "",
         });
         setDetailModal((prev) => ({
           ...prev,
           loading: false,
-          fieldData: { type: res.data?.type ?? cusCat, cusDetail: res.data?.cusDetail || [] },
+          fieldData: {
+            type: res.data?.type ?? cusCat,
+            cusDetail: res.data?.cusDetail || [],
+          },
         }));
       } catch (err) {
         console.error(err);
@@ -1032,13 +1182,13 @@ export default function Dashboard() {
         }));
       }
     },
-    [activityBreakUp, cusType, fromDateValue, toDateValue]
+    [activityBreakUp, cusType, fromDateValue, toDateValue],
   );
 
   const handleCumCusDetailClick = useCallback(
     async (cusCat, row) => {
-      setSummaryModal((prev) => ({ ...prev, open: false }));        // ← add
-      setDisplayBreakupModal((prev) => ({ ...prev, open: false }));  // ← add
+      setSummaryModal((prev) => ({ ...prev, open: false })); // ← add
+      setDisplayBreakupModal((prev) => ({ ...prev, open: false })); // ← add
       setDetailModal({
         open: true,
         loading: true,
@@ -1054,12 +1204,17 @@ export default function Dashboard() {
           dt: toDateValue ? toDateValue.format("YYYY-MM-DD") : "",
           activityBreakUp,
           cusType,
-          selectFromDate: fromDateValue ? fromDateValue.format("YYYY-MM-DD") : "",
+          selectFromDate: fromDateValue
+            ? fromDateValue.format("YYYY-MM-DD")
+            : "",
         });
         setDetailModal((prev) => ({
           ...prev,
           loading: false,
-          fieldData: { type: res.data?.type ?? cusCat, cusDetail: res.data?.cusDetail || [] },
+          fieldData: {
+            type: res.data?.type ?? cusCat,
+            cusDetail: res.data?.cusDetail || [],
+          },
         }));
       } catch (err) {
         console.error(err);
@@ -1071,7 +1226,7 @@ export default function Dashboard() {
         }));
       }
     },
-    [activityBreakUp, cusType, fromDateValue, toDateValue]
+    [activityBreakUp, cusType, fromDateValue, toDateValue],
   );
 
   // Now supports Day Wise too: pass activityTypeOverride="1" + dtOverride (the selected day)
@@ -1118,17 +1273,22 @@ export default function Dashboard() {
         }));
       } catch (err) {
         console.error(err);
-        setSummaryModal((prev) => ({ ...prev, loading: false, activitySummary: [] }));
+        setSummaryModal((prev) => ({
+          ...prev,
+          loading: false,
+          activitySummary: [],
+        }));
       }
     },
-    [activityBreakUp, cusType, fromDateValue, toDateValue]
+    [activityBreakUp, cusType, fromDateValue, toDateValue],
   );
 
   // Day Wise PSM name click — same handler, just fixes activityType="1" and uses the
   // single selected day instead of the cumulative to-date.
   const handleDayWiseSalePersonClick = useCallback(
-    (userId, regId, name) => handleSalePersonClick(userId, regId, name, "1", dayWiseDate),
-    [handleSalePersonClick, dayWiseDate]
+    (userId, regId, name) =>
+      handleSalePersonClick(userId, regId, name, "1", dayWiseDate),
+    [handleSalePersonClick, dayWiseDate],
   );
 
   const handleSummaryTypeFilterChange = useCallback(
@@ -1138,13 +1298,16 @@ export default function Dashboard() {
       setSummaryModal((prev) => ({ ...prev, loading: true }));
       try {
         const dt = summaryModal.dt || toDateValue;
-        const res = await api.post("/dashboard/callSummaryDetails_new_filters", {
-          srID: summaryModal.srId,
-          type: summaryModal.activityType,
-          custype,
-          dt: dt ? dt.format("YYYY-MM-DD") : '',
-          frDt: fromDateValue ? fromDateValue.format("YYYY-MM-DD") : "",
-        });
+        const res = await api.post(
+          "/dashboard/callSummaryDetails_new_filters",
+          {
+            srID: summaryModal.srId,
+            type: summaryModal.activityType,
+            custype,
+            dt: dt ? dt.format("YYYY-MM-DD") : "",
+            frDt: fromDateValue ? fromDateValue.format("YYYY-MM-DD") : "",
+          },
+        );
         setSummaryModal((prev) => ({
           ...prev,
           loading: false,
@@ -1153,10 +1316,14 @@ export default function Dashboard() {
         }));
       } catch (err) {
         console.error(err);
-        setSummaryModal((prev) => ({ ...prev, loading: false, activitySummary: [] }));
+        setSummaryModal((prev) => ({
+          ...prev,
+          loading: false,
+          activitySummary: [],
+        }));
       }
     },
-    [summaryModal.srId, summaryModal.activityType, fromDateValue, toDateValue]
+    [summaryModal.srId, summaryModal.activityType, fromDateValue, toDateValue],
   );
 
   const handleProfileWidgetClick = useCallback(
@@ -1188,7 +1355,7 @@ export default function Dashboard() {
         setProfileModal((prev) => ({ ...prev, loading: false }));
       }
     },
-    [activityBreakUp, fromDateValue, toDateValue]
+    [activityBreakUp, fromDateValue, toDateValue],
   );
 
   const settings = {
@@ -1207,14 +1374,15 @@ export default function Dashboard() {
   };
 
   // URL-safe encode - replaces + / = with cleaner characters
-  const encode = (val) => btoa(String(val || ""))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=/g, "");   // ← removes = entirely, no more %3D
+  const encode = (val) =>
+    btoa(String(val || ""))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=/g, ""); // ← removes = entirely, no more %3D
 
   const handleOrderNavigate = () => {
-    navigate(`/orderApproval/orders`)
-  }
+    navigate(`/orderApproval/orders`);
+  };
 
   const handlePrimaryOrderNavigate = () => {
     let month = dayjs().startOf("month");
@@ -1223,15 +1391,16 @@ export default function Dashboard() {
       region: "0",
       area: "0",
       distributor: "0",
-    }
+    };
     let params = new URLSearchParams();
-    if (month) params.append('mtd', encode(dayjs(month).format("YYYY-MM-DD")));
-    if (formData.zone) params.append('zone', encode(formData.zone));
-    if (formData.region) params.append('reg', encode(formData.region));
-    if (formData.area) params.append('area', encode(formData.area));
-    if (formData.distributor) params.append('distributor', encode(formData.distributor));
-    navigate(`/mobile/Orders?${params}`)
-  }
+    if (month) params.append("mtd", encode(dayjs(month).format("YYYY-MM-DD")));
+    if (formData.zone) params.append("zone", encode(formData.zone));
+    if (formData.region) params.append("reg", encode(formData.region));
+    if (formData.area) params.append("area", encode(formData.area));
+    if (formData.distributor)
+      params.append("distributor", encode(formData.distributor));
+    navigate(`/mobile/Orders?${params}`);
+  };
 
   const fetchDayWiseDataForExport = useCallback(async () => {
     if (!dayWiseDate) return [];
@@ -1254,11 +1423,13 @@ export default function Dashboard() {
 
   const handlePrimarySalesNavigate = () => {
     let selMonth = dayjs();
-    let selType = 4
-    const encMonth = btoa(selMonth ? selMonth.format("YYYY-MM") : dayjs().format("YYYY-MM"));
-    const enType = btoa(selType)
-    navigate(`/dashboard/primarysalesview/${encMonth}/${enType}`)
-  }
+    let selType = 4;
+    const encMonth = btoa(
+      selMonth ? selMonth.format("YYYY-MM") : dayjs().format("YYYY-MM"),
+    );
+    const enType = btoa(selType);
+    navigate(`/dashboard/primarysalesview/${encMonth}/${enType}`);
+  };
 
   const handleFilterTypeChange = useCallback((newType) => {
     setFilterType(newType);
@@ -1274,6 +1445,13 @@ export default function Dashboard() {
       // Cumulative defaults
       setFromDateValue(dayjs().startOf("month"));
       setToDateValue(dayjs());
+      setDraft({
+        fromDate: dayjs().startOf("month"),
+        toDate: dayjs(),
+        activityBreakUp: "2",
+        cusType: "0",
+        empType: "0",
+      });
     }
   }, []);
 
@@ -1284,22 +1462,55 @@ export default function Dashboard() {
           <Slider {...settings}>
             <div style={{ padding: "10px" }} onClick={handleOrderNavigate}>
               <TopWidget
-                widget={{ widget_id: 1, title: "Secondary Orders", unit: "Pcs", color: "#F57C00" }}
-                salesBooking={{ mtd: secondaryOrders.cum, ytd: secondaryOrders.pcs, loading: secondaryOrders.loading }}
+                widget={{
+                  widget_id: 1,
+                  title: "Secondary Orders",
+                  unit: "Pcs",
+                  color: "#F57C00",
+                }}
+                salesBooking={{
+                  mtd: secondaryOrders.cum,
+                  ytd: secondaryOrders.pcs,
+                  loading: secondaryOrders.loading,
+                }}
               />
             </div>
 
-            <div style={{ padding: "10px" }} onClick={handlePrimaryOrderNavigate}>
+            <div
+              style={{ padding: "10px" }}
+              onClick={handlePrimaryOrderNavigate}
+            >
               <TopWidget
-                widget={{ widget_id: 2, title: "Primary Orders", unit: "Pcs", color: "#1976D2" }}
-                salesBooking={{ mtd: primaryOrders.cum, ytd: primaryOrders.pcs, loading: primaryOrders.loading }}
+                widget={{
+                  widget_id: 2,
+                  title: "Primary Orders",
+                  unit: "Pcs",
+                  color: "#1976D2",
+                }}
+                salesBooking={{
+                  mtd: primaryOrders.cum,
+                  ytd: primaryOrders.pcs,
+                  loading: primaryOrders.loading,
+                }}
               />
             </div>
 
-            <div style={{ padding: "10px" }} onClick={handlePrimarySalesNavigate}>
+            <div
+              style={{ padding: "10px" }}
+              onClick={handlePrimarySalesNavigate}
+            >
               <TopWidget
-                widget={{ widget_id: 3, title: "Primary Sales", unit: "Pcs", color: "#2E7D32" }}
-                salesBooking={{ mtd: primarySalesWidget.cum, ytd: primarySalesWidget.pcs, loading: primarySalesWidget.loading }}
+                widget={{
+                  widget_id: 3,
+                  title: "Primary Sales",
+                  unit: "Pcs",
+                  color: "#2E7D32",
+                }}
+                salesBooking={{
+                  mtd: primarySalesWidget.cum,
+                  ytd: primarySalesWidget.pcs,
+                  loading: primarySalesWidget.loading,
+                }}
                 asOfLabel={`on ${dayjs().subtract(1, "day").format("DD MMM YYYY")}`}
               />
             </div>
@@ -1307,7 +1518,12 @@ export default function Dashboard() {
             {/* PHP: #report_img click -> getSummary_img_breakUp with {callId:0, value:0} */}
             <div style={{ padding: "10px" }} onClick={handleDisplayWidgetClick}>
               <TopWidget
-                widget={{ widget_id: 4, title: "Display", color: "#9E9D24", type: "display" }}
+                widget={{
+                  widget_id: 4,
+                  title: "Display",
+                  color: "#9E9D24",
+                  type: "display",
+                }}
                 salesBooking={{
                   reports: display.totalreport,
                   images: display.totalimages,
@@ -1320,7 +1536,12 @@ export default function Dashboard() {
 
             <div style={{ padding: "10px" }}>
               <TopWidget
-                widget={{ widget_id: 5, title: "Campaigns", color: "#1B5E20", type: "campaign" }}
+                widget={{
+                  widget_id: 5,
+                  title: "Campaigns",
+                  color: "#1B5E20",
+                  type: "campaign",
+                }}
                 salesBooking={{ status: "active", loading: false }}
               />
             </div>
@@ -1330,15 +1551,26 @@ export default function Dashboard() {
       {/* Call Summary Details — now inline instead of Dialog */}
       {summaryModal.open ? (
         <Box sx={headContainer}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-            <Typography sx={{ fontSize: "1.2rem", fontWeight: 500, color: "#000" }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              mb: 1,
+            }}
+          >
+            <Typography
+              sx={{ fontSize: "1.2rem", fontWeight: 500, color: "#000" }}
+            >
               Activity Reporting Details
             </Typography>
-            <Button onClick={closeSummaryModal} variant="outlined">Close</Button>
+            <Button onClick={closeSummaryModal} variant="outlined">
+              Close
+            </Button>
           </Box>
           <Divider />
 
-          {summaryModal.loading  ? (
+          {summaryModal.loading ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress />
             </Box>
@@ -1361,26 +1593,57 @@ export default function Dashboard() {
               onDeleteCall={canDeleteCall ? openDeleteCallModal : undefined}
               onViewDisplayBreakup={handleViewDisplayBreakup}
               onOrderDetailsClick={(callId, userId) =>
-                handleDayWiseDetailClick("order", { user_id: userId, call_id: callId, distype: 2 })
+                handleDayWiseDetailClick("order", {
+                  user_id: userId,
+                  call_id: callId,
+                  distype: 2,
+                })
               }
               onSampleDetailsClick={(callId, userId) => {
-                handleDayWiseDetailClick("sample", { user_id: userId, call_id: callId, distype: 2 })
-              }
-              }
+                handleDayWiseDetailClick("sample", {
+                  user_id: userId,
+                  call_id: callId,
+                  distype: 2,
+                });
+              }}
             />
           )}
         </Box>
       ) : displayBreakupModal.open ? (
         <Box sx={headContainer}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-            <Typography sx={{ fontSize: "1.2rem", fontWeight: 500, color: "#000" }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              mb: 1,
+            }}
+          >
+            <Typography
+              sx={{ fontSize: "1.2rem", fontWeight: 500, color: "#000" }}
+            >
               Display
             </Typography>
-            <Button onClick={closeDisplayBreakupModal} color="error" sx={{ textTransform: "none", fontSize: "12px" }} endIcon={<IoChevronBackCircleOutline />}>Back to Return</Button>
+            <Button
+              onClick={closeDisplayBreakupModal}
+              color="error"
+              sx={{ textTransform: "none", fontSize: "12px" }}
+              endIcon={<IoChevronBackCircleOutline />}
+            >
+              Back to Return
+            </Button>
           </Box>
 
           {/* PHP: #img_frm_dt / #img_to_dt + #toggleCheckbox3 ("With Display") + #load_display */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2, flexWrap: "wrap" }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              mb: 2,
+              flexWrap: "wrap",
+            }}
+          >
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
                 label="From"
@@ -1407,7 +1670,10 @@ export default function Dashboard() {
               />
               <Typography variant="body2">With Display</Typography>
             </Box>
-            <Button variant="contained" onClick={() => handleDisplayFilterReload()}>
+            <Button
+              variant="contained"
+              onClick={() => handleDisplayFilterReload()}
+            >
               Load
             </Button>
           </Box>
@@ -1426,15 +1692,34 @@ export default function Dashboard() {
         </Box>
       ) : detailModal.open ? (
         <Box sx={headContainer}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-            <Typography sx={{ fontSize: "1.2rem", fontWeight: 500, color: "#000" }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              mb: 1,
+            }}
+          >
+            <Typography
+              sx={{ fontSize: "1.2rem", fontWeight: 500, color: "#000" }}
+            >
               Name : {detailModal.title}
             </Typography>
             <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
               <Typography variant="body2">
-                <i className="fa fa-circle" aria-hidden="true" style={{ color: "red", fontSize: 10 }} /> Retailer
+                <i
+                  className="fa fa-circle"
+                  aria-hidden="true"
+                  style={{ color: "red", fontSize: 10 }}
+                />{" "}
+                Retailer
               </Typography>
-              <Button onClick={closeDetailModal} color="error" sx={{ textTransform: "none", fontSize: "12px" }} endIcon={<IoChevronBackCircleOutline />}>
+              <Button
+                onClick={closeDetailModal}
+                color="error"
+                sx={{ textTransform: "none", fontSize: "12px" }}
+                endIcon={<IoChevronBackCircleOutline />}
+              >
                 Back to Return
               </Button>
             </Box>
@@ -1464,7 +1749,9 @@ export default function Dashboard() {
         <Box sx={headContainer}>
           <Box>
             <Button
-              onClick={() => {/* handle click */ }}
+              onClick={() => {
+                /* handle click */
+              }}
               sx={{
                 display: "flex",
                 alignItems: "center",
@@ -1477,12 +1764,21 @@ export default function Dashboard() {
               }}
             >
               <TfiMenuAlt size={16} />
-              <Typography sx={{ fontSize: "1.2rem", fontWeight: 500, color: "#000" }}>
+              <Typography
+                sx={{ fontSize: "1.2rem", fontWeight: 500, color: "#000" }}
+              >
                 Activity Dashboard
               </Typography>
             </Button>
           </Box>
-          <Box sx={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 1,
+            }}
+          >
             <Box sx={{ flex: 1 }}>
               <Grid container spacing={1} alignItems="center">
                 {filterType === "0" ? (
@@ -1493,7 +1789,9 @@ export default function Dashboard() {
                         format="DD MMM YYYY"
                         value={dayWiseDate}
                         onChange={(v) => setDayWiseDate(v)}
-                        slotProps={{ textField: { size: "small", sx: { maxWidth: 140 } } }}
+                        slotProps={{
+                          textField: { size: "small", sx: { maxWidth: 140 } },
+                        }}
                         maxDate={dayjs()}
                       />
                     </LocalizationProvider>
@@ -1505,10 +1803,12 @@ export default function Dashboard() {
                         <DatePicker
                           label="From"
                           format="DD MMM YYYY"
-                          value={fromDateValue}
-                          onChange={(newVal) => setFromDateValue(newVal)}
-                          slotProps={{ textField: { size: "small", sx: { maxWidth: 140 } } }}
-                          maxDate={toDateValue ? toDateValue : null}
+                          value={draft.fromDate}
+                          onChange={(newVal) => updateDraft("fromDate", newVal)}
+                          slotProps={{
+                            textField: { size: "small", sx: { maxWidth: 140 } },
+                          }}
+                          maxDate={draft.toDate || undefined}
                         />
                       </LocalizationProvider>
                     </Grid>
@@ -1517,10 +1817,12 @@ export default function Dashboard() {
                         <DatePicker
                           label="To"
                           format="DD MMM YYYY"
-                          value={toDateValue}
-                          onChange={(newVal) => setToDateValue(newVal)}
-                          slotProps={{ textField: { size: "small", sx: { maxWidth: 140 } } }}
-                          minDate={fromDateValue ? fromDateValue : null}
+                          value={draft.toDate}
+                          onChange={(newVal) => updateDraft("toDate", newVal)}
+                          slotProps={{
+                            textField: { size: "small", sx: { maxWidth: 140 } },
+                          }}
+                          minDate={draft.fromDate || undefined}
                         />
                       </LocalizationProvider>
                     </Grid>
@@ -1539,8 +1841,12 @@ export default function Dashboard() {
                       value={filterType}
                       onChange={(e) => handleFilterTypeChange(e.target.value)}
                     >
-                      <MenuItem style={{ fontSize: "11px" }} value="0">Day Wise</MenuItem>
-                      <MenuItem style={{ fontSize: "11px" }} value="1">Cumulative</MenuItem>
+                      <MenuItem style={{ fontSize: "11px" }} value="0">
+                        Day Wise
+                      </MenuItem>
+                      <MenuItem style={{ fontSize: "11px" }} value="1">
+                        Cumulative
+                      </MenuItem>
                     </Select>
                   </FormControl>
                 </Grid>
@@ -1554,11 +1860,23 @@ export default function Dashboard() {
                       MenuProps={menuStyle}
                       labelId="Usertype"
                       variant="outlined"
-                      value={activityBreakUp}
-                      onChange={(e) => setActivityBreakUp(e.target.value)}
+                      value={
+                        filterType === "1"
+                          ? draft.activityBreakUp
+                          : activityBreakUp
+                      }
+                      onChange={(e) =>
+                        filterType === "1"
+                          ? updateDraft("activityBreakUp", e.target.value)
+                          : setActivityBreakUp(e.target.value)
+                      }
                     >
                       {userTypeOptions.map((opt) => (
-                        <MenuItem key={opt.value} style={{ fontSize: "11px" }} value={opt.value}>
+                        <MenuItem
+                          key={opt.value}
+                          style={{ fontSize: "11px" }}
+                          value={opt.value}
+                        >
                           {opt.label}
                         </MenuItem>
                       ))}
@@ -1569,13 +1887,17 @@ export default function Dashboard() {
                 {filterType === "0" ? (
                   <Grid size={{ xs: 12, sm: 12, md: 2, lg: 2 }}>
                     <Box sx={{ display: "flex", alignItems: "center" }}>
-                      <Typography variant="body2" color="text.secondary">Show All</Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Show All
+                      </Typography>
                       <Switch
                         color="primary"
                         checked={showAllReported}
                         onChange={(e) => setShowAllReported(e.target.checked)}
                       />
-                      <Typography variant="body2" color="text.secondary">Reported</Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Reported
+                      </Typography>
                     </Box>
                   </Grid>
                 ) : (
@@ -1584,12 +1906,22 @@ export default function Dashboard() {
                       <FormControl size="small" fullWidth>
                         <InputLabel id="custype">Cus.Type</InputLabel>
                         <Select
-                          id="custype" label="Cus.Type" MenuProps={menuStyle} labelId="custype" variant="outlined"
-                          value={cusType}
-                          onChange={(e) => setCusType(e.target.value)}
+                          id="custype"
+                          label="Cus.Type"
+                          MenuProps={menuStyle}
+                          labelId="custype"
+                          variant="outlined"
+                          value={draft.cusType}
+                          onChange={(e) =>
+                            updateDraft("cusType", e.target.value)
+                          }
                         >
-                          <MenuItem style={{ fontSize: "11px" }} value="0">All</MenuItem>
-                          <MenuItem style={{ fontSize: "11px" }} value="2">Retailer</MenuItem>
+                          <MenuItem style={{ fontSize: "11px" }} value="0">
+                            All
+                          </MenuItem>
+                          <MenuItem style={{ fontSize: "11px" }} value="2">
+                            Retailer
+                          </MenuItem>
                         </Select>
                       </FormControl>
                     </Grid>
@@ -1597,13 +1929,25 @@ export default function Dashboard() {
                       <FormControl size="small" fullWidth>
                         <InputLabel id="emptype">Emp Type</InputLabel>
                         <Select
-                          id="emptype" label="Emp Type" MenuProps={menuStyle} labelId="emptype" variant="outlined"
-                          value={empType}
-                          onChange={(e) => setEmpType(e.target.value)}
+                          id="emptype"
+                          label="Emp Type"
+                          MenuProps={menuStyle}
+                          labelId="emptype"
+                          variant="outlined"
+                          value={draft.empType}
+                          onChange={(e) =>
+                            updateDraft("empType", e.target.value)
+                          }
                         >
-                          <MenuItem style={{ fontSize: "11px" }} value="0">All</MenuItem>
+                          <MenuItem style={{ fontSize: "11px" }} value="0">
+                            All
+                          </MenuItem>
                           {empTypeOptions.map((bu) => (
-                            <MenuItem key={bu.id} style={{ fontSize: "11px" }} value={String(bu.id)}>
+                            <MenuItem
+                              key={bu.id}
+                              style={{ fontSize: "11px" }}
+                              value={String(bu.id)}
+                            >
                               {bu.bu_name}
                             </MenuItem>
                           ))}
@@ -1614,11 +1958,25 @@ export default function Dashboard() {
                 )}
               </Grid>
             </Box>
-            <Box>
+            <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
+              {filterType === "1" && (
+                <Button
+                  variant="contained"
+                  onClick={handleLoad}
+                  disabled={
+                    activityLoading ||
+                    !draft.fromDate?.isValid() ||
+                    !draft.toDate?.isValid() ||
+                    draft.toDate.isBefore(draft.fromDate, "day")
+                  }
+                >
+                  Load
+                </Button>
+              )}
               <Button
                 variant="contained"
                 color="warning"
-                disabled={exporting}
+                disabled={exporting || (filterType === "1" && activityLoading)}
                 startIcon={<FaFileExcel />}
                 onClick={async () => {
                   setExporting(true);
@@ -1628,7 +1986,9 @@ export default function Dashboard() {
                       exportDayWiseExcel(
                         exportData,
                         dayWiseDate ? dayWiseDate.format("DD MMM YYYY") : "",
-                        dayWiseDate ? dayWiseDate.isSame(dayjs(), "day") : false,
+                        dayWiseDate
+                          ? dayWiseDate.isSame(dayjs(), "day")
+                          : false,
                       );
                     } else {
                       // Cumulative export — unchanged
@@ -1675,22 +2035,31 @@ export default function Dashboard() {
                   extraParams: { type: 1, reportingType: "" },
                 })
               }
-              onJointWorkClick={(userId) => handleDayWiseDetailClick("jointWork", { user_id: userId })}
+              onJointWorkClick={(userId) =>
+                handleDayWiseDetailClick("jointWork", { user_id: userId })
+              }
               onSampleDetailClick={(row) =>
                 handleDayWiseDetailClick("sample", {
                   user_id: row.user_id,
                   call_id: row.call_id,
-                  distype: 1,          // ← matches PHP's hardcoded hidden input for day-wise
+                  distype: 1, // ← matches PHP's hardcoded hidden input for day-wise
                 })
               }
-              onOrderDetailClick={(row) => handleDayWiseDetailClick("order", row)}
+              onOrderDetailClick={(row) =>
+                handleDayWiseDetailClick("order", row)
+              }
             />
           )}
         </Box>
       )}
 
       {/* Profile Widget Graphs — mirrors PHP .profileWidget click / #profileWidgetDiv */}
-      <Dialog open={profileModal.open} onClose={closeProfileModal} maxWidth="lg" fullWidth>
+      <Dialog
+        open={profileModal.open}
+        onClose={closeProfileModal}
+        maxWidth="lg"
+        fullWidth
+      >
         <DialogTitle>{profileModal.title}</DialogTitle>
         <DialogContent dividers>
           {profileModal.loading ? (
@@ -1747,11 +2116,16 @@ export default function Dashboard() {
       />
 
       {/* Photo Rating Breakup — mirrors PHP .sumMer_rate click / #summaryMer-Modal */}
-      <Dialog open={photoRatingModal.open} onClose={closePhotoRatingModal} maxWidth="md" fullWidth>
+      <Dialog
+        open={photoRatingModal.open}
+        onClose={closePhotoRatingModal}
+        maxWidth="md"
+        fullWidth
+      >
         <DialogTitle>
-          Outlet Name: <b>{photoRatingModal.title}</b>&nbsp;&nbsp;
-          Submitted By: <b>{photoRatingModal.title1}</b>&nbsp;&nbsp;
-          Call Dated: <b>{photoRatingModal.title2}</b>
+          Outlet Name: <b>{photoRatingModal.title}</b>&nbsp;&nbsp; Submitted By:{" "}
+          <b>{photoRatingModal.title1}</b>&nbsp;&nbsp; Call Dated:{" "}
+          <b>{photoRatingModal.title2}</b>
         </DialogTitle>
         <DialogContent dividers>
           {photoRatingModal.loading ? (
@@ -1776,7 +2150,12 @@ export default function Dashboard() {
         </DialogActions>
       </Dialog>
       {/* Day Wise generic detail — route map / joint work / sample / order */}
-      <Dialog open={dayWiseDetailModal.open} onClose={closeDayWiseDetailModal} maxWidth="md" fullWidth>
+      <Dialog
+        open={dayWiseDetailModal.open}
+        onClose={closeDayWiseDetailModal}
+        maxWidth="md"
+        fullWidth
+      >
         <DialogTitle>
           {{
             routeMap: "Route Map",
@@ -1798,7 +2177,10 @@ export default function Dashboard() {
           ) : dayWiseDetailModal.kind === "sample" ? (
             <SampleDetailTable data={dayWiseDetailModal.data} />
           ) : dayWiseDetailModal.kind === "order" ? (
-            <OrderDetailTable data={dayWiseDetailModal.data} prodLabel={prodLabel} />
+            <OrderDetailTable
+              data={dayWiseDetailModal.data}
+              prodLabel={prodLabel}
+            />
           ) : null}
         </DialogContent>
         <DialogActions>
