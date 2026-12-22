@@ -303,7 +303,6 @@ function AccountExtract() {
       headerName: `SO/${masterPanel["USER"] || "User"} Name`,
       sortable: true,
       width: 150,
-      renderCell: ({ row }) => `${row.u_fname || ""} ${row.u_lname || ""}`,
     },
 
     { field: "so_hq_name", headerName: "SO/HQ", sortable: true, width: 120 },
