@@ -1009,8 +1009,8 @@ export default function Dashboard() {
 
   // Runs only when Cumulative is opened or Load is clicked
   useEffect(() => {
-    if (filterType === "1") fetchActivityData();
-  }, [filterType, loadTick]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (loadTick > 0) fetchActivityData();
+  }, [loadTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleLoad = () => {
     setFromDateValue(draft.fromDate);
@@ -1433,6 +1433,9 @@ export default function Dashboard() {
 
   const handleFilterTypeChange = useCallback((newType) => {
     setFilterType(newType);
+    activityRequestRef.current += 1;
+    setActivityData([]);
+    setActivityLoading(false);
     setActivityBreakUp("2");
     setCusType("0");
     setEmpType("0");
@@ -1976,7 +1979,11 @@ export default function Dashboard() {
               <Button
                 variant="contained"
                 color="warning"
-                disabled={exporting || (filterType === "1" && activityLoading)}
+                disabled={
+                  exporting ||
+                  (filterType === "1" &&
+                    (activityLoading || activityData.length === 0))
+                }
                 startIcon={<FaFileExcel />}
                 onClick={async () => {
                   setExporting(true);
